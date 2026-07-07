@@ -1,0 +1,55 @@
+'use client';
+
+import { useStore } from '@tanstack/react-form';
+import { FileUploader } from '@/components/file-uploader';
+import { FieldDescription, FieldLabel } from '@/components/ui/field';
+import {
+  createFormField,
+  FormField,
+  FormFieldError,
+  FormFieldSet,
+  useFieldContext
+} from '@/components/ui/form-context';
+
+interface FileUploadFieldProps {
+  label: string;
+  description?: string;
+  required?: boolean;
+  maxSize?: number;
+  maxFiles?: number;
+}
+
+export function FileUploadField({
+  label,
+  description,
+  required,
+  maxSize,
+  maxFiles
+}: FileUploadFieldProps) {
+  const field = useFieldContext();
+  const value = useStore(field.store, (s) => s.value) as File[] | undefined;
+
+  return (
+    <FormFieldSet>
+      <FormField>
+        <FieldLabel htmlFor={field.name}>
+          {label}
+          {required && ' *'}
+        </FieldLabel>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: wrapper only relays blur bubbling from FileUploader's inner controls for form validation, not itself interactive */}
+        <div onBlur={field.handleBlur}>
+          <FileUploader
+            value={value}
+            onValueChange={field.handleChange}
+            maxSize={maxSize}
+            maxFiles={maxFiles}
+          />
+        </div>
+        {description && <FieldDescription>{description}</FieldDescription>}
+      </FormField>
+      <FormFieldError />
+    </FormFieldSet>
+  );
+}
+
+export const FormFileUploadField = createFormField(FileUploadField);
